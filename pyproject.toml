@@ -9,7 +9,7 @@ description = "Python drivers for the Galil DMC-30000 series and DMC-1846 contro
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "hardware_device_base@git+https://github.com/COO-Utilities/hardware_device_base@v1.0.1",
+    "hardware_device_base@git+https://github.com/COO-Utilities/hardware_device_base@v1.0.2",
     "pytest>=8.4.2",
 ]
 
