@@ -6,6 +6,7 @@ build/
 # venv
 .venv
 .*
+!.github/
 
 # cache
 __pycache__/
