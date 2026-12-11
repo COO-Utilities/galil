@@ -1,3 +1,5 @@
+[![TeamCity](https://img.shields.io/github/checks-status/COO-Utilities/galil/main?label=TeamCity)](http://plum.caltech.edu:8112/buildConfiguration/CooUtilities_galil) [![version](https://img.shields.io/github/v/tag/COO-Utilities/galil?sort=semver&label=version)](https://github.com/COO-Utilities/galil/tags) ![python](https://img.shields.io/badge/python-%E2%89%A53.12-blue) <!-- teamcity-status -->
+
 Python drivers for Galil motion controllers, used as analog voltage sources:
 
 - `DMC30000` ([src/galil/dmc30000.py](src/galil/dmc30000.py)): DMC-30000 series (single-axis), e.g. the DMC-30014.
