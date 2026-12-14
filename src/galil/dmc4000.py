@@ -204,6 +204,14 @@ class DMC4000(GalilBase):
             inputs=int(inputs),
         )
 
+    def set_variable(self, name: str, value: float) -> bool:
+        """Set a program variable"""
+        return self._send_command(f"{name}={value}")
+
+    def get_variables(self, names: Sequence[str]) -> list[float] | None:
+        """Read program variables in one query"""
+        return self._query_numbers("MG " + ",".join(names), len(names))
+
     def download_program(self, program: str) -> bool:
         """Replace the program in the controller's memory"""
         if self._client is None:

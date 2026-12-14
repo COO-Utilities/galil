@@ -159,3 +159,10 @@ def test_program_running_reads_thread_line(controller, reply, running):
     controller._client.reply = reply
     assert controller.program_running(2) is running
     assert controller._client.commands == ["MG _XQ2"]
+
+
+def test_variables(controller):
+    controller.set_variable("hbt", 0)
+    controller._client.reply = " 3.0000 1.0000"
+    assert controller.get_variables(["hbt", "wdtrip"]) == [3.0, 1.0]
+    assert controller._client.commands == ["hbt=0", "MG hbt,wdtrip"]

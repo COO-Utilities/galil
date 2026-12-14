@@ -95,6 +95,8 @@ driver.get_controller_state()  # ControllerState: abort input, ELO, amplifier er
 driver.download_program(program_text)
 driver.execute_program("#AUTO")
 driver.program_running(0)  # False once the program on thread 0 has ended
+driver.set_variable("count", 0)
+driver.get_variables(["count", "flag"])  # program variables, read in one query
 ```
 #### Status and Errors
 ```python
