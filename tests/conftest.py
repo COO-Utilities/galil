@@ -71,6 +71,9 @@ class RecordingClient:
         self.commands.append(cmd)
         return self.reply
 
+    def set_program(self, program: str, insert: str = "") -> None:
+        self.program = program
+
     def close(self):
         pass
 
@@ -92,4 +95,7 @@ class FailingClient(RecordingClient):
         self.commands.append(cmd)
         if cmd == "TC1":
             return self.error_reply
+        raise sys.modules["gclib"].Error("simulated failure")
+
+    def set_program(self, program: str, insert: str = "") -> None:
         raise sys.modules["gclib"].Error("simulated failure")

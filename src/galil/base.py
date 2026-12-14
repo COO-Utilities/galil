@@ -2,6 +2,7 @@
 """Shared gclib connection and analog output logic for Galil motion controllers."""
 from __future__ import annotations
 
+import threading
 from typing import Self, override
 
 import gclib  # pyright: ignore[reportMissingImports]  # Linux and Windows only, requires Galil software
@@ -34,6 +35,8 @@ class GalilBase(HardwareDeviceBase):
         self._address: str | None = None
         self._client: gclib.Controller | None = None
         self._last_reply: str | None = None
+        # gclib connections are not thread safe, and a query is a send plus a read of _last_reply
+        self._lock = threading.RLock()
         self.last_error: ErrorCode | int | None = None
 
     @override
@@ -109,18 +112,19 @@ class GalilBase(HardwareDeviceBase):
             self.report_error("Controller not defined. Try to connect to a galil first")
             return False
 
-        try:
-            self._last_reply = self._client.command(command)
-            self.last_error = None
-            self.report_info(f"Command: {command} successfully sent")
-            return True
-        except gclib.Error as e:
-            self._last_reply = None
-            code, message = self._query_error_code()
-            self.last_error = code
-            self.report_error(
-                f"Command {command} failed: {message or e}", errno=-1 if code is None else code
-            )
+        with self._lock:
+            try:
+                self._last_reply = self._client.command(command)
+                self.last_error = None
+                self.report_info(f"Command: {command} successfully sent")
+                return True
+            except gclib.Error as e:
+                self._last_reply = None
+                code, message = self._query_error_code()
+                self.last_error = code
+                self.report_error(
+                    f"Command {command} failed: {message or e}", errno=-1 if code is None else code
+                )
 
         return False
 
@@ -150,14 +154,30 @@ class GalilBase(HardwareDeviceBase):
 
     def _query_number(self, command: str) -> float | None:
         """Sends a query command and returns its reply as a number"""
-        if not self._send_command(command):
-            return None
-        reply = self._read_reply()
+        with self._lock:
+            if not self._send_command(command):
+                return None
+            reply = self._read_reply()
         try:
             return float(reply) if reply is not None else None
         except ValueError:
             self.report_error(f"Unexpected reply to {command}: {reply!r}")
             return None
+
+    def _query_numbers(self, command: str, count: int) -> list[float] | None:
+        """Sends a query with several operands, e.g. MG _TPA,_TVA, and returns its numbers"""
+        with self._lock:
+            if not self._send_command(command):
+                return None
+            reply = self._read_reply()
+        try:
+            values = [float(field) for field in (reply or "").replace(",", " ").split()]
+        except ValueError:
+            values = []
+        if len(values) != count:
+            self.report_error(f"Unexpected reply to {command}: {reply!r}")
+            return None
+        return values
 
     @override
     def _read_reply(self) -> str | None:
