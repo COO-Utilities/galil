@@ -1,8 +1,8 @@
 [![TeamCity](https://img.shields.io/github/checks-status/COO-Utilities/galil/main?label=TeamCity)](http://plum.caltech.edu:8112/buildConfiguration/CooUtilities_galil) [![version](https://img.shields.io/github/v/tag/COO-Utilities/galil?sort=semver&label=version)](https://github.com/COO-Utilities/galil/tags) ![python](https://img.shields.io/badge/python-%E2%89%A53.12-blue) <!-- teamcity-status -->
 
-Python drivers for Galil motion controllers, used as analog voltage sources:
+Python drivers for Galil motion controllers:
 
-- `DMC30000` ([src/galil/dmc30000.py](src/galil/dmc30000.py)): DMC-30000 series (single-axis), e.g. the DMC-30014.
+- `DMC30000` ([src/galil/dmc30000.py](src/galil/dmc30000.py)): DMC-30000 series (single-axis), e.g. the DMC-30014, used as an analog voltage source.
   Uses the controller's two analog outputs (AO1, AO2, +/-10V, 16-bit).
   Manuals: [datasheet](https://www.a2v.fr/galil/doc/cartes/dmc-3x01x/ds_3x01x.pdf),
   [user manual](https://www.a2v.fr/galil/doc/cartes/dmc-3x01x/man_3x01x.pdf)
@@ -10,8 +10,11 @@ Python drivers for Galil motion controllers, used as analog voltage sources:
   analog outputs, so it uses the +/-10V motor command lines of axes A-D (+/-9.9982V), with
   the servo gains zeroed and the voltage set by the offset (`OF`) command.
   Manual: DMC-1806 firmware command reference (covers the DMC-18x6 family)
+- `DMC4000` ([src/galil/dmc4000.py](src/galil/dmc4000.py)): DMC-41x3 and DMC-40x0 series (up to 8 axes),
+  used as a motion controller: moves, jogs, limits, axis and safety-input state, and programs.
+  Manual: DMC-41x3 user manual and the DMC-40x0/41x3 command reference
 
-Both share their gclib connection and command code through `GalilBase` ([src/galil/base.py](src/galil/base.py)).
+All share their gclib connection and command code through `GalilBase` ([src/galil/base.py](src/galil/base.py)).
 The drivers know nothing about what is wired to the outputs; mapping outputs to a device
 (e.g. the FSM's X/Y axes) is the job of the higher-level code.
 
@@ -72,6 +75,28 @@ driver.connect("GALILPCI1")  # Windows; on Linux use "/dev/galilpci0"
 driver.initialize()  # zeroes the gains and maxes TL on the analog axes, servo on at 0V
 driver.set_analog_output("A", 0.5)
 driver.get_analog_output("A")  # motor command voltage currently output on axis A
+```
+#### DMC-41x3 Motion
+Positions are in encoder counts (or steps for stepper axes); converting to physical units is the
+job of the higher-level code.
+```python
+from galil import DMC4000
+driver = DMC4000(axes="ABCD")  # DMC-4143
+driver.connect(str(ip_addr))
+driver.send_commands(["MTB=1", "ERB=5000", "OEB=1"])  # axis configuration
+driver.set_motion_profile("B", speed=10000, acceleration=50000)
+driver.servo_here("B")
+driver.move_absolute("B", 20000)
+driver.get_axis_state("B")  # AxisState: positions, velocity, torque, status, stop code
+driver.jog("B", -500)
+driver.set_jog_speed("B", -800)  # change speed while jogging
+driver.stop("B")
+driver.get_controller_state()  # ControllerState: abort input, ELO, amplifier errors, inputs
+driver.download_program(program_text)
+driver.execute_program("#AUTO")
+driver.program_running(0)  # False once the program on thread 0 has ended
+driver.set_variable("count", 0)
+driver.get_variables(["count", "flag"])  # program variables, read in one query
 ```
 #### Status and Errors
 ```python

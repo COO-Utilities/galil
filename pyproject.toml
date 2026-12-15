@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "galil_driver"
 # Version is taken from the latest git tag (e.g. v1.0.0) by setuptools-scm.
 dynamic = ["version"]
-description = "Python drivers for the Galil DMC-30000 series and DMC-1846 controllers"
+description = "Python drivers for the Galil DMC-30000, DMC-1846 and DMC-41x3 controllers"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
